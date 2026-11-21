@@ -1,0 +1,49 @@
+# A tiny CODASYL-style company database, matching the chapter's Full Worked
+# Example. Load it with: python3 implementation.py company.ndb
+
+deftype DEPARTMENT name
+deftype EMPLOYEE name
+deftype PROJECT name
+deftype WORKS_ON hours
+
+# Each employee belongs to exactly one department, and must always belong to
+# one (MANDATORY) -- that's why DEPT_EMP is AUTOMATIC: an employee can't
+# exist for a moment without a department.
+defset DEPT_EMP owner=DEPARTMENT member=EMPLOYEE membership=MANDATORY insertion=AUTOMATIC
+
+# WORKS_ON is the junction record type that makes EMPLOYEE <-> PROJECT a
+# genuine many-to-many: each WORKS_ON row is a member of exactly one
+# EMPLOYEE's ring and exactly one PROJECT's ring, simultaneously.
+defset EMP_WORKSON owner=EMPLOYEE member=WORKS_ON membership=OPTIONAL insertion=AUTOMATIC
+defset PROJ_WORKSON owner=PROJECT member=WORKS_ON membership=OPTIONAL insertion=AUTOMATIC
+
+store DEPARTMENT name=Engineering
+store DEPARTMENT name=Sales
+
+store EMPLOYEE name=Ada into DEPT_EMP owner=1
+store EMPLOYEE name=Grace into DEPT_EMP owner=1
+store EMPLOYEE name=Bob into DEPT_EMP owner=2
+
+store PROJECT name=Compiler
+store PROJECT name=Billing
+
+store WORKS_ON hours=20 into EMP_WORKSON owner=3
+connect PROJ_WORKSON owner=6 member=8
+
+store WORKS_ON hours=10 into EMP_WORKSON owner=3
+connect PROJ_WORKSON owner=7 member=9
+
+store WORKS_ON hours=15 into EMP_WORKSON owner=4
+connect PROJ_WORKSON owner=6 member=10
+
+schema
+ring DEPT_EMP owner=1
+ring DEPT_EMP owner=2
+
+# What projects does Ada (#3) work on? Navigate: FIND FIRST within her
+# EMP_WORKSON ring, then FIND OWNER within PROJ_WORKSON for each hop.
+first EMP_WORKSON owner=3
+owner PROJ_WORKSON
+next EMP_WORKSON
+owner PROJ_WORKSON
+next EMP_WORKSON
