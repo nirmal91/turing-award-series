@@ -1,0 +1,14 @@
+# scratch.ids -- your own sandbox. Run with:
+#   python3 implementation.py scratch.ids
+#
+# Try building a database of your own. A few ideas to get started:
+#   - a THIRD set type where ORDER is the OWNER of something (e.g. LINE-ITEM)
+#   - a customer with zero orders, then FIND FIRST on it
+#   - connect the same order to a set type twice (should error)
+#   - FIND NEXT until you hit the end, then FIND NEXT again (should error)
+#
+# schema CUSTOMER-ORDERS owner=CUSTOMER member=ORDER
+# record CUSTOMER id=1 name=Alice
+# record ORDER id=101 item=Widget
+# connect CUSTOMER-ORDERS owner=CUSTOMER:1 member=ORDER:101
+# first CUSTOMER-ORDERS owner=CUSTOMER:1

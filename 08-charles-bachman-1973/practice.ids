@@ -1,0 +1,41 @@
+# practice.ids -- a tiny network database: two customers, two products, and
+# three orders. ORDER:101 belongs to Alice's CUSTOMER-ORDERS set occurrence
+# AND to the widget's PRODUCT-ORDERS set occurrence at the same time. That
+# double membership is the whole difference between a network model and a
+# strict hierarchy, where every record has exactly one parent.
+
+schema CUSTOMER-ORDERS owner=CUSTOMER member=ORDER
+schema PRODUCT-ORDERS owner=PRODUCT member=ORDER
+
+record CUSTOMER id=1 name=Alice
+record CUSTOMER id=2 name=Bob
+record PRODUCT id=widget name=Widget
+record PRODUCT id=gadget name=Gadget
+
+record ORDER id=101 item=Widget customer=CUSTOMER:1
+record ORDER id=102 item=Gadget customer=CUSTOMER:1
+record ORDER id=103 item=Widget customer=CUSTOMER:2
+
+connect CUSTOMER-ORDERS owner=CUSTOMER:1 member=ORDER:101
+connect CUSTOMER-ORDERS owner=CUSTOMER:1 member=ORDER:102
+connect CUSTOMER-ORDERS owner=CUSTOMER:2 member=ORDER:103
+
+connect PRODUCT-ORDERS owner=PRODUCT:widget member=ORDER:101
+connect PRODUCT-ORDERS owner=PRODUCT:widget member=ORDER:103
+connect PRODUCT-ORDERS owner=PRODUCT:gadget member=ORDER:102
+
+# Walk Alice's orders, then jump straight back to her from the second one.
+first CUSTOMER-ORDERS owner=CUSTOMER:1
+next CUSTOMER-ORDERS
+owner CUSTOMER-ORDERS
+
+# Walk everyone who ordered a widget -- a completely different ring, through
+# the very same ORDER records.
+first PRODUCT-ORDERS owner=PRODUCT:widget
+next PRODUCT-ORDERS
+
+# Compare the "before" (scan every order) against the "after" (follow the chain).
+scan CUSTOMER:1
+
+show ORDER:101
+currency
